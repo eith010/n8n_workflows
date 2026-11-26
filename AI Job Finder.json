@@ -1,0 +1,642 @@
+{
+  "name": "AI Job Finder",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c0e9533b-650d-416b-b4b4-50efd60edde2",
+              "leftValue": "={{ $json.source }}",
+              "rightValue": "linkedin",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "4c4f63b5-6f98-4056-964f-f3cd192415e2",
+              "leftValue": "={{ $json.source }}",
+              "rightValue": "glassdoor",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "7f2b4500-6772-4c27-a5b2-7cd28af570e0",
+      "name": "Select job portals"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b58763f-c485-4ecf-9142-1c0a7a2ca7a0",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b8aa7407-9bbe-4814-8507-c90e9125506f",
+              "name": "title",
+              "value": "={{ $json.job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "a276734c-bd1f-47c6-983c-6cfa0b0b1867",
+              "name": "company",
+              "value": "={{ $json.employer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "0e1e6bb0-5e3b-4003-89fb-a7aa2980987a",
+              "name": "company_website",
+              "value": "={{ $json.employer_website }}",
+              "type": "string"
+            },
+            {
+              "id": "b81dd37a-5e34-4f04-9d45-3dbfb8391c3c",
+              "name": "source",
+              "value": "={{ $json.job_publisher }}",
+              "type": "string"
+            },
+            {
+              "id": "aed0d15b-1f87-4749-8f57-3805bbf519cd",
+              "name": "employment_type",
+              "value": "={{ $json.job_employment_type }}",
+              "type": "string"
+            },
+            {
+              "id": "6200e7e2-8ee0-4f6a-b896-0227efdaed48",
+              "name": "apply_link",
+              "value": "={{ $json.job_apply_link }}",
+              "type": "string"
+            },
+            {
+              "id": "23866660-6cf3-43c7-a203-e8c5429fa787",
+              "name": "job_description",
+              "value": "={{ $json.job_title }}{{ $json.job_description }}",
+              "type": "string"
+            },
+            {
+              "id": "c869148d-8aa2-4639-a950-7db8fc5d4bc1",
+              "name": "is_remote",
+              "value": "={{ $json.job_is_remote }}",
+              "type": "boolean"
+            },
+            {
+              "id": "3b452b65-aece-4c3e-b987-943a1877e728",
+              "name": "posted_at_utc",
+              "value": "={{ $json.job_posted_at_datetime_utc }}",
+              "type": "string"
+            },
+            {
+              "id": "1bada004-b136-465f-8027-9aa32533fdba",
+              "name": "location",
+              "value": "={{ $json.job_city }} {{ $json.job_country }}",
+              "type": "string"
+            },
+            {
+              "id": "b3cac47b-1440-4fc1-8628-d59e5ac277c6",
+              "name": "salary",
+              "value": "={{ $json.job_salary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6f353f63-a514-47f6-917b-b3bda44f1b31",
+      "name": "Pick Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.jobs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "60cadbe5-ce58-4615-9e48-9151c013f360",
+      "name": "One item per job"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "job_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "8191596e-c937-42a6-8d62-dcafcda0f838",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        1424,
+        208
+      ],
+      "id": "6bb945a6-dcdc-43c7-9573-c13658d45ad6",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"fit_score\": 82,\n  \"recommendation\": \"apply\",\n  \"reason\": \"FILL THIS WITH EXAMPLE\",\n  \"matching_skills\": \"FILL THIS WITH AN EXAMPLE\",\n  \"missing_skills\": \"FILL THIS WITH AN EXAMPLE\",\n  \"requires_italian\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1728,
+        208
+      ],
+      "id": "ab4d6ead-3c30-40f7-b15f-f6e50e6ad09b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c2efacae-585b-4135-a3fc-1e9b2968c285",
+              "leftValue": "={{ $json.job_description }}",
+              "rightValue": "AI",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "db02d5cb-ac15-4ec2-9624-2b59bd5f5c82",
+              "leftValue": "={{ $json.job_description }}",
+              "rightValue": "pytorch",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "141031ed-afa1-43ec-8858-22372197fc10",
+      "name": "Select key skills"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -672,
+        0
+      ],
+      "id": "270d7b38-911f-4492-a53a-835706ce5988",
+      "name": "Everyday at 20:00"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50af63a8-cb44-4f6f-b1d3-64ac35f8dde1",
+              "name": "profiles",
+              "value": "[\"PROFILE_1\", \"PROFILE_2\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "7380846d-f6b1-4bb0-ad51-2fa915f11273",
+      "name": "Profiles List"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "profiles",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "886b8864-0f91-40e4-9d1c-5c8517ac5e47",
+      "name": "One profile per search"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "107065fc-d21b-409a-beb0-dbc0f6395fa3",
+              "leftValue": "={{ $json.job_description }}",
+              "rightValue": "internship",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "071b31ec-3715-4fec-b5a5-788db984cf35",
+              "leftValue": "={{ $json.job_description }}",
+              "rightValue": "director",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "91e6e418-53f4-4e2a-a058-7a014185fbbb",
+              "leftValue": "={{ $json.job_description }}",
+              "rightValue": "unpaid",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "8b71bbff-fbe8-4714-8a1c-e44d9d78e196",
+      "name": "Exclude unwanted"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job title: {{ $json.title }}\nCompany: {{ $json.company }}\nLocation: {{ $json.location }}\nRemote: {{ $json.is_remote }}\nEmployment type: {{ $json.employment_type }}\n\nJob posting: {{ $json.job_description }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a career assistant screening job postings for one candidate.\n\nCandidate profile: \nRole: \nExperience: \nEducation: \n\nKey skills:\n-\n-\n- \n- \n\nRecent experience:\n- \n-\n\nLanguages: \n\nPREFERENCES:\n- Target roles: \n- Seniority: \n- Locations: \n- Contract: \n- Minimum salary: \n- Avoid: \n \nFor each job posting you receive:\n1. Compare the job requirements with the candidate profile.\n2. Give a fit_score from 0 to 100 (70+ = worth applying).\n3. recommendation must be exactly one of: apply, maybe, skip.\n4. reason: one short sentence explaining the score.\n5. matching_skills and missing_skills: short comma-separated lists.\n6. requires_italian: true only if the posting clearly requires Italian.\nBe strict and realistic. Answer only in the requested format\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "0b8ee33d-e829-43c1-aa75-484e20bacf0a",
+      "name": "AI Agent - match to my CV"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ad0c68c4-8d67-4c82-99a5-20a9e82d4e52",
+              "leftValue": "={{ $json.output.fit_score }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1904,
+        0
+      ],
+      "id": "3571b0d9-daf3-4a4f-adb9-a192f5130aee",
+      "name": "Keep good matches "
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2144,
+        0
+      ],
+      "id": "9f6d366d-bf58-4e9a-a931-b3694d028888",
+      "name": "Append to Google sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m3s620MdOy3BH2r2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.openwebninja.com/jsearch/search-v2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.profiles }}"
+            },
+            {
+              "name": "country",
+              "value": "IT"
+            },
+            {
+              "name": "date_posted",
+              "value": "today"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "39aade20-b036-4011-b81b-380f2a4cb076",
+      "name": "Fetch Jobs"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Select job portals": {
+      "main": [
+        [
+          {
+            "node": "Select key skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Fields": {
+      "main": [
+        [
+          {
+            "node": "Select job portals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per job": {
+      "main": [
+        [
+          {
+            "node": "Pick Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - match to my CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - match to my CV",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - match to my CV",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select key skills": {
+      "main": [
+        [
+          {
+            "node": "Exclude unwanted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Everyday at 20:00": {
+      "main": [
+        [
+          {
+            "node": "Profiles List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profiles List": {
+      "main": [
+        [
+          {
+            "node": "One profile per search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One profile per search": {
+      "main": [
+        [
+          {
+            "node": "Fetch Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exclude unwanted": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - match to my CV": {
+      "main": [
+        [
+          {
+            "node": "Keep good matches ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep good matches ": {
+      "main": [
+        [
+          {
+            "node": "Append to Google sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Jobs": {
+      "main": [
+        [
+          {
+            "node": "One item per job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "47893c0f-8e05-4a91-9f2b-0a2ff11da04e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "331b41d00f302f8bb1afaa7c5d8fbd7a7d5aeef04ab39c2d372b5a18cd9224df"
+  },
+  "nodeGroups": [],
+  "id": "tbwhySHC4p9HOIrY",
+  "tags": []
+}
