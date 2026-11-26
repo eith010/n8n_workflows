@@ -3,7 +3,7 @@ AI Job Finder (n8n)
 Every evening (schedule as you want), it collects the day's jobs, filters them, scores them against your CV with AI, and saves the best matches to Google Sheets.
 
 Setup
-- Import daily-job-finder.n8n.json into n8n.
+- Import the json file into n8n.
 - Add credentials: JSearch, a chat model, Google Sheets.
 
 Customize
