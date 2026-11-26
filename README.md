@@ -1,4 +1,4 @@
-AI Job Finder (n8n)
+AI Job Finder
 
 Every evening (schedule as you want), it collects the day's jobs, filters them, scores them against your CV with AI, and saves the best matches to Google Sheets.
 
